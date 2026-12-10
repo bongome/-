@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Рейс {{ flight.flight_number }} — Авиакасса{% endblock %}
+
+{% block content %}
+<h1>Рейс {{ flight.flight_number }}: {{ flight.from_city }} → {{ flight.to_city }}</h1>
+
+<div class="card flight-info">
+    <div><strong>Вылет:</strong> {{ flight.departure_time }}</div>
+    <div><strong>Прилёт:</strong> {{ flight.arrival_time }}</div>
+    <div><strong>Самолёт:</strong> {{ flight.aircraft_model }}</div>
+    <div><strong>Расстояние:</strong> {{ flight.distance_km }} км</div>
+    <div><strong>Эконом:</strong> {{ flight.price_economy if flight.price_economy is defined else '' }}</div>
+</div>
+
+<h2>Карта мест</h2>
+<p class="legend">
+    <span class="seat free"></span> свободно (эконом) ·
+    <span class="seat free biz"></span> свободно (бизнес) ·
+    <span class="seat taken"></span> занято
+</p>
+
+<div class="card seatmap">
+    <div class="cabin-label">Нос самолёта →</div>
+    {% for row_num, seats in seat_rows.items() %}
+    <div class="seat-row">
+        <span class="row-num">{{ row_num }}</span>
+        {% for s in seats %}
+            {% if s.occupied %}
+                <span class="seat taken" title="Место {{ s.label }} занято">{{ s.label }}</span>
+            {% elif s.travel_class == 'business' %}
+                <a class="seat free biz" href="{{ url_for('booking_form', flight_id=flight.flight_id, seat=s.label) }}"
+                   title="Место {{ s.label }}, бизнес, {{ s.price }} ₽">{{ s.label }}</a>
+            {% else %}
+                <a class="seat free" href="{{ url_for('booking_form', flight_id=flight.flight_id, seat=s.label) }}"
+                   title="Место {{ s.label }}, эконом, {{ s.price }} ₽">{{ s.label }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <div class="cabin-label">← Хвост самолёта</div>
+</div>
+
+<p>Нажмите на свободное место, чтобы забронировать его.</p>
+{% endblock %}

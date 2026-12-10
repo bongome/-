@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Пассажиры — Авиакасса{% endblock %}
+
+{% block content %}
+<h1>Пассажиры</h1>
+
+<div class="card">
+    <h2>Добавить пассажира</h2>
+    <form method="post" action="{{ url_for('passenger_add') }}">
+        <div class="form-grid">
+            <label>ФИО *
+                <input type="text" name="full_name" required>
+            </label>
+            <label>Номер паспорта *
+                <input type="text" name="passport_number" required>
+            </label>
+            <label>Телефон
+                <input type="tel" name="phone">
+            </label>
+            <label>E-mail
+                <input type="email" name="email">
+            </label>
+            <label>Дата рождения
+                <input type="date" name="birth_date">
+            </label>
+        </div>
+        <button class="btn btn-primary" type="submit">Добавить</button>
+    </form>
+</div>
+
+{% if passengers %}
+<table class="table">
+    <thead>
+        <tr><th>ID</th><th>ФИО</th><th>Паспорт</th><th>Телефон</th><th>E-mail</th><th>Дата рождения</th></tr>
+    </thead>
+    <tbody>
+    {% for p in passengers %}
+        <tr>
+            <td>{{ p.passenger_id }}</td>
+            <td>{{ p.full_name }}</td>
+            <td>{{ p.passport_number }}</td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.birth_date }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="card empty">Пассажиров пока нет.</div>
+{% endif %}
+{% endblock %}
