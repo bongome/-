@@ -1,0 +1,43 @@
+test_tc16_authentication (tests.test_services.TestAuth.test_tc16_authentication)
+TC-16: аутентификация с верным и неверным паролем. ... ok
+test_tc07_booking_success (tests.test_services.TestBooking.test_tc07_booking_success)
+TC-07: бронирование создаёт бронь и билет с корректной ценой. ... ok
+test_tc08_booking_occupied_seat (tests.test_services.TestBooking.test_tc08_booking_occupied_seat)
+TC-08: бронирование занятого места отклоняется. ... ok
+test_tc09_booking_wrong_class (tests.test_services.TestBooking.test_tc09_booking_wrong_class)
+TC-09: место бизнес-класса нельзя забронировать как эконом. ... ok
+test_tc10_booking_invalid_passenger (tests.test_services.TestBooking.test_tc10_booking_invalid_passenger)
+TC-10: бронирование с пустым ФИО отклоняется. ... ok
+test_tc11_booking_cancelled_flight (tests.test_services.TestBooking.test_tc11_booking_cancelled_flight)
+TC-11: бронирование на отменённый рейс отклоняется. ... ok
+test_tc15_seat_map_marks_occupied (tests.test_services.TestBooking.test_tc15_seat_map_marks_occupied)
+TC-15: карта мест помечает занятые места после бронирования. ... ok
+test_tc12_cancel_frees_seat (tests.test_services.TestCancellation.test_tc12_cancel_frees_seat)
+TC-12: отмена брони освобождает место. ... ok
+test_tc13_cancel_twice (tests.test_services.TestCancellation.test_tc13_cancel_twice)
+TC-13: повторная отмена брони отклоняется. ... ok
+test_tc14_cancel_nonexistent (tests.test_services.TestCancellation.test_tc14_cancel_nonexistent)
+TC-14: отмена несуществующей брони отклоняется. ... ok
+test_tc05_price_economy (tests.test_services.TestPricing.test_tc05_price_economy)
+TC-05: цена эконома = базовая цена × 1.0. ... ok
+test_tc06_price_business (tests.test_services.TestPricing.test_tc06_price_business)
+TC-06: цена бизнеса = базовая цена × 1.8. ... ok
+test_ts1_full_booking_cycle (tests.test_services.TestScenarios.test_ts1_full_booking_cycle)
+TS-1: поиск → выбор рейса → бронирование → проверка билета. ... ok
+test_ts2_booking_and_cancellation (tests.test_services.TestScenarios.test_ts2_booking_and_cancellation)
+TS-2: бронь → отмена → повторная бронь того же места. ... ok
+test_ts3_error_handling (tests.test_services.TestScenarios.test_ts3_error_handling)
+TS-3: двойная бронь и бронь на отменённый рейс отклоняются. ... ok
+test_tc01_search_by_route (tests.test_services.TestSearch.test_tc01_search_by_route)
+TC-01: поиск по маршруту возвращает только подходящие рейсы. ... ok
+test_tc02_search_no_results (tests.test_services.TestSearch.test_tc02_search_no_results)
+TC-02: поиск по несуществующему маршруту — пустой список. ... ok
+test_tc03_search_by_date (tests.test_services.TestSearch.test_tc03_search_by_date)
+TC-03: фильтр по дате вылета. ... ok
+test_tc04_initial_free_seats (tests.test_services.TestSearch.test_tc04_initial_free_seats)
+TC-04: свободные места = вместимости самолёта до бронирований. ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.452s
+
+OK
