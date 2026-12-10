@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Администрирование — Авиакасса{% endblock %}
+
+{% block content %}
+<h1>Администрирование рейсов</h1>
+
+<div class="card">
+    <h2>Добавить рейс</h2>
+    <form method="post" action="{{ url_for('admin_flight_add') }}">
+        <div class="form-grid">
+            <label>Маршрут
+                <select name="route_id" required>
+                    {% for r in routes %}
+                    <option value="{{ r.route_id }}">{{ r.from_city }} → {{ r.to_city }} ({{ r.distance_km }} км)</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Самолёт
+                <select name="aircraft_id" required>
+                    {% for a in aircraft %}
+                    <option value="{{ a.aircraft_id }}">{{ a.model }} (эконом {{ a.seats_economy }}, бизнес {{ a.seats_business }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Номер рейса *
+                <input type="text" name="flight_number" required placeholder="SU-7001">
+            </label>
+            <label>Базовая цена, ₽ *
+                <input type="number" name="base_price" required min="1" step="any" placeholder="5000">
+            </label>
+            <label>Вылет *
+                <input type="datetime-local" name="departure_time" required>
+            </label>
+            <label>Прилёт *
+                <input type="datetime-local" name="arrival_time" required>
+            </label>
+        </div>
+        <button class="btn btn-primary" type="submit">Добавить рейс</button>
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th><th>Рейс</th><th>Маршрут</th><th>Вылет</th><th>Прилёт</th>
+            <th>Самолёт</th><th>Цена</th><th>Статус</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for f in flights %}
+        <tr>
+            <td>{{ f.flight_id }}</td>
+            <td>{{ f.flight_number }}</td>
+            <td>{{ f.from_city }} → {{ f.to_city }}</td>
+            <td>{{ f.departure_time }}</td>
+            <td>{{ f.arrival_time }}</td>
+            <td>{{ f.aircraft_model }}</td>
+            <td>{{ f.base_price }} ₽</td>
+            <td>{{ f.status }}</td>
+            <td>
+                {% if f.status == 'scheduled' %}
+                <form method="post" action="{{ url_for('admin_flight_cancel', flight_id=f.flight_id) }}"
+                      onsubmit="return confirm('Отменить рейс {{ f.flight_number }}?');">
+                    <button class="btn btn-danger" type="submit">Отменить рейс</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

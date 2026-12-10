@@ -1,0 +1,129 @@
+/* ИС «Авиакасса» — стили веб-интерфейса */
+
+:root {
+    --primary: #1a4f8b;
+    --primary-dark: #123a68;
+    --accent: #e8a33d;
+    --bg: #f2f5f9;
+    --card: #ffffff;
+    --text: #1c2733;
+    --muted: #6b7a8d;
+    --border: #d7dee8;
+    --danger: #c0392b;
+    --success: #1e7d46;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+.container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+/* Шапка */
+.topbar {
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.topbar-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; gap: 8px;
+}
+.logo { color: #fff; font-size: 22px; font-weight: 700; text-decoration: none; }
+.topbar nav a {
+    color: #dce8f5; text-decoration: none; margin-left: 16px; font-size: 15px;
+}
+.topbar nav a:hover { color: #fff; text-decoration: underline; }
+.user-badge { margin-left: 16px; background: rgba(255,255,255,.18); padding: 2px 10px; border-radius: 12px; font-size: 13px; }
+
+/* Основной контент */
+main { padding: 24px 0 48px; min-height: 70vh; }
+h1 { font-size: 26px; margin: 8px 0 16px; }
+h2 { font-size: 19px; margin: 4px 0 12px; }
+
+.hero {
+    background: linear-gradient(135deg, var(--primary), #2e6db4);
+    color: #fff; border-radius: 12px; padding: 28px;
+    margin-bottom: 20px;
+}
+.hero h1 { margin-top: 0; }
+.hero p { margin: 0; opacity: .92; }
+
+.card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(20,40,70,.06);
+}
+.card.narrow { max-width: 420px; margin-left: auto; margin-right: auto; }
+.card.empty { text-align: center; color: var(--muted); }
+
+/* Формы */
+.form-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+input, select {
+    padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px;
+    font-size: 15px; font-family: inherit; color: var(--text); background: #fff;
+}
+input:focus, select:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+form .btn-large { width: 100%; margin-top: 8px; }
+.hint { font-size: 13px; color: var(--muted); }
+
+/* Кнопки */
+.btn {
+    display: inline-block; padding: 9px 18px; border: 1px solid var(--border);
+    border-radius: 7px; background: #fff; color: var(--text);
+    font-size: 15px; cursor: pointer; text-decoration: none; font-family: inherit;
+}
+.btn:hover { background: #eef3fa; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; padding: 5px 12px; font-size: 13px; }
+.btn-danger:hover { background: #a93226; }
+
+/* Таблицы */
+.table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(20,40,70,.06); margin-bottom: 20px; }
+.table th, .table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+.table th { background: var(--primary); color: #fff; font-weight: 600; }
+.table tr:last-child td { border-bottom: none; }
+.table tr.cancelled td { color: var(--muted); text-decoration: line-through; }
+.table small { color: var(--muted); }
+
+/* Уведомления */
+.alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 15px; }
+.alert-success { background: #e3f4e8; border: 1px solid var(--success); color: var(--success); }
+.alert-error { background: #fbe9e7; border: 1px solid var(--danger); color: var(--danger); }
+
+/* Карта мест */
+.seatmap { text-align: center; }
+.cabin-label { color: var(--muted); font-size: 13px; margin: 6px 0; }
+.seat-row { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0; }
+.row-num { width: 28px; text-align: right; color: var(--muted); font-size: 13px; margin-right: 6px; }
+.seat {
+    width: 44px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px 6px 3px 3px; font-size: 12px; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--border);
+}
+.seat.free { background: #d9ecff; color: var(--primary-dark); cursor: pointer; }
+.seat.free:hover { background: var(--primary); color: #fff; }
+.seat.free.biz { background: #fdeecd; color: #8a5a00; }
+.seat.free.biz:hover { background: var(--accent); color: #fff; }
+.seat.taken { background: #e3e8ef; color: #93a1b3; cursor: not-allowed; }
+.legend { color: var(--muted); font-size: 14px; }
+.legend .seat { width: 22px; height: 16px; vertical-align: middle; margin: 0 2px; }
+
+/* Билет */
+.ticket { border: 2px dashed var(--accent); }
+.ticket-table th { width: 200px; background: #f7f9fc; color: var(--text); }
+.price { font-size: 18px; }
+.steps li { margin-bottom: 6px; }
+.flight-info { display: flex; gap: 24px; flex-wrap: wrap; }
+.filter-form { display: flex; gap: 12px; align-items: center; }
+
+.footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; border-top: 1px solid var(--border); }

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Вход оператора — Авиакасса{% endblock %}
+
+{% block content %}
+<h1>Вход оператора</h1>
+
+<form class="card narrow" method="post" action="{{ url_for('login') }}">
+    <label>Имя пользователя
+        <input type="text" name="username" required>
+    </label>
+    <label>Пароль
+        <input type="password" name="password" required>
+    </label>
+    <button class="btn btn-primary btn-large" type="submit">Войти</button>
+    <p class="hint">Демо-доступ: <code>admin / admin</code> или <code>operator / operator</code></p>
+</form>
+{% endblock %}

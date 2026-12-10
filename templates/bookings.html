@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Бронирования — Авиакасса{% endblock %}
+
+{% block content %}
+<h1>Бронирования</h1>
+
+<form class="card filter-form" method="get" action="{{ url_for('bookings') }}">
+    <label>Статус:
+        <select name="status" onchange="this.form.submit()">
+            <option value="">Все</option>
+            <option value="active" {% if status == 'active' %}selected{% endif %}>Активные</option>
+            <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Отменённые</option>
+        </select>
+    </label>
+</form>
+
+{% if bookings %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>№</th><th>Пассажир</th><th>Рейс</th><th>Маршрут</th>
+            <th>Вылет</th><th>Место</th><th>Класс</th><th>Сумма</th><th>Статус</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for b in bookings %}
+        <tr class="{% if b.status == 'cancelled' %}cancelled{% endif %}">
+            <td>{{ b.booking_id }}</td>
+            <td>{{ b.full_name }}</td>
+            <td>{{ b.flight_number }}</td>
+            <td>{{ b.from_city }} → {{ b.to_city }}</td>
+            <td>{{ b.departure_time }}</td>
+            <td>{{ b.seat_number }}</td>
+            <td>{{ CLASS_NAMES[b.travel_class] }}</td>
+            <td>{{ b.total_price }} ₽</td>
+            <td>{{ 'Активно' if b.status == 'active' else 'Отменено' }}</td>
+            <td>
+                {% if b.status == 'active' %}
+                <form method="post" action="{{ url_for('booking_cancel', booking_id=b.booking_id) }}"
+                      onsubmit="return confirm('Отменить бронирование №{{ b.booking_id }}?');">
+                    <button class="btn btn-danger" type="submit">Отменить</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="card empty">Бронирований не найдено.</div>
+{% endif %}
+{% endblock %}

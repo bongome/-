@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Результаты поиска — Авиакасса{% endblock %}
+
+{% block content %}
+<h1>Рейсы
+    {% if from_city or to_city %}
+        {{ from_city or '—' }} → {{ to_city or '—' }}
+    {% endif %}
+    {% if travel_date %} · {{ travel_date }}{% endif %}
+</h1>
+
+{% if flights %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Рейс</th><th>Маршрут</th><th>Вылет</th><th>Прилёт</th>
+            <th>Самолёт</th><th>Эконом</th><th>Бизнес</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for f in flights %}
+        <tr>
+            <td><strong>{{ f.flight_number }}</strong></td>
+            <td>{{ f.from_city }} → {{ f.to_city }}<br>
+                <small>{{ f.distance_km }} км</small></td>
+            <td>{{ f.departure_time }}</td>
+            <td>{{ f.arrival_time }}</td>
+            <td>{{ f.aircraft_model }}</td>
+            <td>{{ f.price_economy }} ₽<br><small>свободно: {{ f.free_economy }}</small></td>
+            <td>{{ f.price_business }} ₽<br><small>свободно: {{ f.free_business }}</small></td>
+            <td><a class="btn btn-primary" href="{{ url_for('flight_detail', flight_id=f.flight_id) }}">Выбрать</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="card empty">Рейсов по заданным параметрам не найдено. Попробуйте другую дату или маршрут.</div>
+{% endif %}
+{% endblock %}

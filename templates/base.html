@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Авиакасса{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="logo" href="{{ url_for('index') }}">✈ Авиакасса</a>
+        <nav>
+            <a href="{{ url_for('index') }}">Поиск рейсов</a>
+            <a href="{{ url_for('bookings') }}">Бронирования</a>
+            <a href="{{ url_for('passengers') }}">Пассажиры</a>
+            <a href="{{ url_for('admin') }}">Админка</a>
+            {% if current_user %}
+                <span class="user-badge">{{ current_user.username }} ({{ current_user.role }})</span>
+                <a href="{{ url_for('logout') }}">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container">
+        ИС «Авиакасса» — система бронирования авиабилетов · Курсовой проект
+    </div>
+</footer>
+</body>
+</html>

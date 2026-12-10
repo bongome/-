@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Поиск рейсов — Авиакасса{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Бронирование авиабилетов</h1>
+    <p>Поиск рейсов, свободные места в реальном времени, мгновенное бронирование
+       и расчёт стоимости с учётом класса обслуживания.</p>
+</section>
+
+<form class="card search-form" method="get" action="{{ url_for('flights') }}">
+    <div class="form-row">
+        <label>Откуда
+            <select name="from_city">
+                <option value="">Любой город</option>
+                {% for city in cities %}<option value="{{ city }}">{{ city }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Куда
+            <select name="to_city">
+                <option value="">Любой город</option>
+                {% for city in cities %}<option value="{{ city }}">{{ city }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Дата вылета
+            <input type="date" name="date" value="{{ default_date }}">
+        </label>
+        <button class="btn btn-primary" type="submit">Найти рейсы</button>
+    </div>
+</form>
+
+<section class="card">
+    <h2>Как это работает</h2>
+    <ol class="steps">
+        <li>Выберите маршрут и дату — система покажет рейсы и число свободных мест.</li>
+        <li>Откройте рейс и выберите место на карте салона (эконом или бизнес).</li>
+        <li>Введите данные пассажира — стоимость рассчитается автоматически.</li>
+        <li>Получите подтверждение бронирования с номером билета.</li>
+    </ol>
+</section>
+{% endblock %}
