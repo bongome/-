@@ -38,6 +38,6 @@ test_tc04_initial_free_seats (tests.test_services.TestSearch.test_tc04_initial_f
 TC-04: свободные места = вместимости самолёта до бронирований. ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 0.452s
+Ran 19 tests in 0.422s
 
 OK
