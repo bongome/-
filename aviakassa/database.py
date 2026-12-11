@@ -1,35 +1,31 @@
-"""Модуль работы с базой данных ИС «Авиакасса».
-
-Содержит DDL-схему (7 таблиц), функции подключения, инициализации
-и наполнения демонстрационными данными.
-
-Выбор SQLite обоснован в разделе 1.4 пояснительной записки:
-встроенная реляционная СУБД, не требующая установки сервера,
-полная поддержка транзакций, внешних ключей и нормализации до 3НФ.
-"""
-
-from __future__ import annotations
+# Схема базы данных ИС «Авиакасса»
+# 7 таблиц: пользователи, самолёты, маршруты, рейсы, пассажиры, бронирования, билеты
+# СУБД SQLite: файловая, не требует сервера (обоснование в пояснительной записке, п. 1.4)
 
 import hashlib
 import os
 import sqlite3
 from datetime import datetime, timedelta
 
+# Путь к файлу базы данных (рядом с app.py)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_DB_PATH = os.path.join(BASE_DIR, "aviakassa.db")
+DB_PATH = os.path.join(BASE_DIR, "aviakassa.db")
 
+# ---- Схема: каждая таблица — одна сущность предметной области ----
 SCHEMA = """
 PRAGMA foreign_keys = ON;
 
+-- Пользователи системы: оператор и администратор
 CREATE TABLE IF NOT EXISTS users (
     user_id       INTEGER PRIMARY KEY AUTOINCREMENT,
-    username      TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
+    username      TEXT NOT NULL UNIQUE,        -- имя для входа
+    password_hash TEXT NOT NULL,               -- хеш пароля, не сам пароль
     role          TEXT NOT NULL DEFAULT 'operator'
                   CHECK (role IN ('operator', 'admin')),
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Воздушные суда: модель и вместимость (экономический/бизнес)
 CREATE TABLE IF NOT EXISTS aircraft (
     aircraft_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     model          TEXT NOT NULL UNIQUE,
@@ -37,14 +33,16 @@ CREATE TABLE IF NOT EXISTS aircraft (
     seats_business INTEGER NOT NULL CHECK (seats_business >= 0)
 );
 
+-- Маршрут: откуда-куда и расстояние. Уникальна пара городов
 CREATE TABLE IF NOT EXISTS routes (
-    route_id   INTEGER PRIMARY KEY AUTOINCREMENT,
-    from_city  TEXT NOT NULL,
-    to_city    TEXT NOT NULL,
-    distance_km INTEGER NOT NULL CHECK (distance_km > 0),
+    route_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    from_city    TEXT NOT NULL,
+    to_city      TEXT NOT NULL,
+    distance_km  INTEGER NOT NULL CHECK (distance_km > 0),
     UNIQUE (from_city, to_city)
 );
 
+-- Рейс: конкретный перелёт по маршруту. status: запланирован/отменён/выполнен
 CREATE TABLE IF NOT EXISTS flights (
     flight_id      INTEGER PRIMARY KEY AUTOINCREMENT,
     route_id       INTEGER NOT NULL REFERENCES routes(route_id),
@@ -57,6 +55,7 @@ CREATE TABLE IF NOT EXISTS flights (
                    CHECK (status IN ('scheduled', 'cancelled', 'completed'))
 );
 
+-- Пассажир: ФИО, паспорт (уникальный — БР-6), контакты
 CREATE TABLE IF NOT EXISTS passengers (
     passenger_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     full_name       TEXT NOT NULL,
@@ -66,6 +65,7 @@ CREATE TABLE IF NOT EXISTS passengers (
     birth_date      TEXT
 );
 
+-- Бронирование: связь пассажира с рейсом. status: активна/отменена
 CREATE TABLE IF NOT EXISTS bookings (
     booking_id   INTEGER PRIMARY KEY AUTOINCREMENT,
     passenger_id INTEGER NOT NULL REFERENCES passengers(passenger_id),
@@ -76,40 +76,40 @@ CREATE TABLE IF NOT EXISTS bookings (
     total_price  REAL NOT NULL CHECK (total_price >= 0)
 );
 
+-- Билет: выдаётся по бронированию один к одному (UNIQUE)
 CREATE TABLE IF NOT EXISTS tickets (
     ticket_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     booking_id   INTEGER NOT NULL UNIQUE REFERENCES bookings(booking_id),
-    seat_number  TEXT NOT NULL,
+    seat_number  TEXT NOT NULL,               -- метка места, например 12A
     travel_class TEXT NOT NULL CHECK (travel_class IN ('economy', 'business')),
     price        REAL NOT NULL CHECK (price >= 0),
     issue_date   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE INDEX IF NOT EXISTS idx_flights_route_date
-    ON flights (route_id, departure_time);
-CREATE INDEX IF NOT EXISTS idx_bookings_flight_status
-    ON bookings (flight_id, status);
-CREATE INDEX IF NOT EXISTS idx_tickets_booking
-    ON tickets (booking_id);
+-- Индексы: быстрый поиск рейсов по маршруту/дате и проверка занятости мест
+CREATE INDEX IF NOT EXISTS idx_flights_route_date ON flights (route_id, departure_time);
+CREATE INDEX IF NOT EXISTS idx_bookings_flight_status ON bookings (flight_id, status);
+CREATE INDEX IF NOT EXISTS idx_tickets_booking ON tickets (booking_id);
 """
 
 
+# ---- Вспомогательные функции ----
+
 def hash_password(password: str) -> str:
-    """Хеширование пароля (учебная реализация: SHA-256 с солью)."""
-    salt = "aviakassa_salt"
-    return hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+    """Хеш пароля: SHA-256 со статической солью (учебная реализация)."""
+    return hashlib.sha256(("aviakassa_salt" + password).encode()).hexdigest()
 
 
-def get_connection(db_path: str = DEFAULT_DB_PATH) -> sqlite3.Connection:
-    """Открыть соединение с БД с включёнными внешними ключами."""
+def get_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
+    """Открыть соединение с БД. Row — чтобы получать столбцы как ключи словаря."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA foreign_keys = ON")   # включаем проверку внешних ключей
     return conn
 
 
-def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
-    """Создать все таблицы (идемпотентно)."""
+def init_db(db_path: str = DB_PATH) -> None:
+    """Создать все таблицы (можно вызывать много раз — IF NOT EXISTS)."""
     conn = get_connection(db_path)
     try:
         conn.executescript(SCHEMA)
@@ -119,24 +119,18 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
 
 
 def seed_db(conn: sqlite3.Connection) -> None:
-    """Наполнить БД демонстрационными данными.
-
-    Даты рейсов генерируются относительно текущей даты, чтобы данные
-    всегда оставались актуальными при демонстрации.
-    """
+    """Заполнить таблицы тестовыми данными для демонстрации и тестирования."""
     cur = conn.cursor()
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
-    # --- Пользователи -------------------------------------------------------
+    # Пользователи: admin/admin — админ, operator/operator — оператор
     cur.executemany(
         "INSERT OR IGNORE INTO users (username, password_hash, role) VALUES (?, ?, ?)",
-        [
-            ("admin", hash_password("admin"), "admin"),
-            ("operator", hash_password("operator"), "operator"),
-        ],
+        [("admin", hash_password("admin"), "admin"),
+         ("operator", hash_password("operator"), "operator")],
     )
 
-    # --- Самолёты -----------------------------------------------------------
+    # Самолёты с количеством мест каждого класса
     aircraft = [
         ("Airbus A320", 132, 12),
         ("Boeing 737-800", 150, 12),
@@ -146,12 +140,9 @@ def seed_db(conn: sqlite3.Connection) -> None:
         "INSERT OR IGNORE INTO aircraft (model, seats_economy, seats_business) VALUES (?, ?, ?)",
         aircraft,
     )
-    ac_ids = {
-        row["model"]: row["aircraft_id"]
-        for row in conn.execute("SELECT * FROM aircraft")
-    }
+    ac_ids = {r["model"]: r["aircraft_id"] for r in conn.execute("SELECT * FROM aircraft")}
 
-    # --- Маршруты -----------------------------------------------------------
+    # Маршруты (откуда-куда и расстояние)
     routes = [
         ("Москва", "Санкт-Петербург", 633),
         ("Москва", "Сочи", 1360),
@@ -166,13 +157,10 @@ def seed_db(conn: sqlite3.Connection) -> None:
         "INSERT OR IGNORE INTO routes (from_city, to_city, distance_km) VALUES (?, ?, ?)",
         routes,
     )
-    route_ids = {
-        (row["from_city"], row["to_city"]): row["route_id"]
-        for row in conn.execute("SELECT * FROM routes")
-    }
+    route_ids = {(r["from_city"], r["to_city"]): r["route_id"]
+                 for r in conn.execute("SELECT * FROM routes")}
 
-    # --- Рейсы --------------------------------------------------------------
-    # (маршрут, самолёт, номер рейса, дни от сегодня, час вылета, базовая цена)
+    # Рейсы. days — сколько дней от сегодня, hour — час вылета, price — базовая цена
     flights = [
         (("Москва", "Санкт-Петербург"), "Airbus A320", "SU-1001", 1, 8, 4500),
         (("Москва", "Санкт-Петербург"), "Boeing 737-800", "SU-1003", 1, 19, 5200),
@@ -186,50 +174,35 @@ def seed_db(conn: sqlite3.Connection) -> None:
         (("Екатеринбург", "Москва"), "Airbus A320", "SU-6001", 1, 12, 9800),
         (("Москва", "Екатеринбург"), "Airbus A320", "SU-6002", 2, 9, 10100),
     ]
-    for (route, model, number, days, hour, price) in flights:
+    for route, model, number, days, hour, price in flights:
         dep = today + timedelta(days=days, hours=hour)
-        arr = dep + timedelta(hours=2, minutes=30)
+        arr = dep + timedelta(hours=2, minutes=30)   # простой ~2.5 ч
         cur.execute(
-            """INSERT OR IGNORE INTO flights
-               (route_id, aircraft_id, flight_number, departure_time,
-                arrival_time, base_price)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (
-                route_ids[route],
-                ac_ids[model],
-                number,
-                dep.strftime("%Y-%m-%d %H:%M"),
-                arr.strftime("%Y-%m-%d %H:%M"),
-                price,
-            ),
+            "INSERT OR IGNORE INTO flights (route_id, aircraft_id, flight_number, "
+            "departure_time, arrival_time, base_price) VALUES (?, ?, ?, ?, ?, ?)",
+            (route_ids[route], ac_ids[model], number,
+             dep.strftime("%Y-%m-%d %H:%M"), arr.strftime("%Y-%m-%d %H:%M"), price),
         )
 
-    # --- Пассажиры ----------------------------------------------------------
-    passengers = [
-        ("Иванов Иван Петрович", "4501 234567", "+7 916 123-45-67",
-         "ivanov@example.com", "1990-05-14"),
-        ("Петрова Анна Сергеевна", "4502 345678", "+7 921 234-56-78",
-         "petrova@example.com", "1988-11-02"),
-        ("Сидоров Дмитрий Олегович", "4503 456789", "+7 903 345-67-89",
-         "sidorov@example.com", "1995-03-21"),
-    ]
+    # Пассажиры-демонстраторы
     cur.executemany(
-        """INSERT OR IGNORE INTO passengers
-           (full_name, passport_number, phone, email, birth_date)
-           VALUES (?, ?, ?, ?, ?)""",
-        passengers,
+        "INSERT OR IGNORE INTO passengers (full_name, passport_number, phone, email, birth_date) "
+        "VALUES (?, ?, ?, ?, ?)",
+        [
+            ("Иванов Иван Петрович", "4501 234567", "+7 916 123-45-67", "ivanov@example.com", "1990-05-14"),
+            ("Петрова Анна Сергеевна", "4502 345678", "+7 921 234-56-78", "petrova@example.com", "1988-11-02"),
+            ("Сидоров Дмитрий Олегович", "4503 456789", "+7 903 345-67-89", "sidorov@example.com", "1995-03-21"),
+        ],
     )
-
     conn.commit()
 
 
-def ensure_database(db_path: str = DEFAULT_DB_PATH) -> None:
-    """Создать БД и наполнить её, если таблицы пусты."""
+def ensure_database(db_path: str = DB_PATH) -> None:
+    """Готовит БД к работе: создаёт таблицы и заполняет их, если пусты."""
     init_db(db_path)
     conn = get_connection(db_path)
     try:
-        count = conn.execute("SELECT COUNT(*) AS c FROM flights").fetchone()["c"]
-        if count == 0:
+        if conn.execute("SELECT COUNT(*) FROM flights").fetchone()[0] == 0:
             seed_db(conn)
     finally:
         conn.close()
