@@ -115,6 +115,12 @@ form .btn-large { width: 100%; margin-top: 8px; }
 .seat.free.biz { background: #fdeecd; color: #8a5a00; }
 .seat.free.biz:hover { background: var(--accent); color: #fff; }
 .seat.taken { background: #e3e8ef; color: #93a1b3; cursor: not-allowed; }
+.seat-check { position: absolute; opacity: 0; width: 0; height: 0; }
+.seat { position: relative; }
+label.seat.free:has(.seat-check:checked),
+label.seat.free:has(.seat-check:checked):hover { outline: 3px solid var(--accent); outline-offset: 1px; }
+label.seat.free:hover { background: var(--primary); color: #fff; }
+label.seat.free.biz:hover { background: var(--accent); color: #fff; }
 .legend { color: var(--muted); font-size: 14px; }
 .legend .seat { width: 22px; height: 16px; vertical-align: middle; margin: 0 2px; }
 
@@ -124,6 +130,8 @@ form .btn-large { width: 100%; margin-top: 8px; }
 .price { font-size: 18px; }
 .steps li { margin-bottom: 6px; }
 .flight-info { display: flex; gap: 24px; flex-wrap: wrap; }
+.passenger-block { border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 16px 0; }
+.passenger-block h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); }
 .filter-form { display: flex; gap: 12px; align-items: center; }
 
 .footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; border-top: 1px solid var(--border); }

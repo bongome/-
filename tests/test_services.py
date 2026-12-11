@@ -17,6 +17,9 @@
     TC-14  Отмена несуществующей брони отклоняется
     TC-15  Карта мест корректно помечает занятые места
     TC-16  Аутентификация: верный и неверный пароль
+    TC-17  Групповое бронирование: несколько мест для разных пассажиров
+    TC-18  Групповое бронирование: если место занято — ни одна бронь не создаётся
+    TC-19  Групповое бронирование без данных пассажира отклоняется
 
 Тестовые сценарии:
     TS-1   Полный цикл бронирования (поиск → выбор → бронь → проверка)
@@ -187,6 +190,61 @@ class TestBooking(AviakassaTestCase):
         self.assertTrue(seat_map["5A"]["occupied"])
         self.assertFalse(seat_map["5B"]["occupied"])
         self.assertEqual(seat_map["1A"]["travel_class"], "business")
+
+    def test_tc17_group_booking_multiple_passengers(self):
+        """TC-17: групповое бронирование — несколько мест для разных пассажиров."""
+        flight = self._first_flight()
+        assignments = [
+            ("5A", "economy", self._passenger(1)),
+            ("5B", "economy", self._passenger(2)),
+            ("6C", "economy", self._passenger(3)),
+        ]
+        bookings = self.service.create_bookings(flight["flight_id"], assignments)
+        self.assertEqual(len(bookings), 3)
+        seats = {b["seat_number"] for b in bookings}
+        self.assertEqual(seats, {"5A", "5B", "6C"})
+        for b in bookings:
+            self.assertEqual(b["status"], "active")
+            self.assertAlmostEqual(
+                b["total_price"], self.service.calculate_price(
+                    flight["flight_id"], b["travel_class"]))
+        # все три места заняты, четвёртое свободно
+        seat_map = {s["label"]: s for s in self.service.get_seat_map(flight["flight_id"])}
+        for label in ("5A", "5B", "6C"):
+            self.assertTrue(seat_map[label]["occupied"])
+        self.assertFalse(seat_map["5C"]["occupied"])
+
+    def test_tc18_group_booking_all_or_nothing(self):
+        """TC-18: если одно место занято — ни одна бронь не создаётся."""
+        flight = self._first_flight()
+        # Занимаем место 5A
+        self.service.create_booking(
+            self._passenger(1), flight["flight_id"], "5A", "economy"
+        )
+        before = len(self.service.list_bookings())
+        assignments = [
+            ("5B", "economy", self._passenger(2)),
+            ("5A", "economy", self._passenger(3)),   # занятое место
+        ]
+        with self.assertRaises(BookingError):
+            self.service.create_bookings(flight["flight_id"], assignments)
+        # Ничто не создано — бронь на 5B тоже не возникла
+        after = self.service.list_bookings()
+        self.assertEqual(len(after), before)
+        self.assertFalse(any(b["seat_number"] == "5B" for b in after))
+
+    def test_tc19_group_booking_passenger_required(self):
+        """TC-19: групповое бронирование без данных пассажира отклоняется."""
+        flight = self._first_flight()
+        assignments = [
+            ("5A", "economy", {"full_name": "", "passport_number": "9999 000001"}),
+            ("5B", "economy", self._passenger(2)),
+        ]
+        with self.assertRaises(ValidationError):
+            self.service.create_bookings(flight["flight_id"], assignments)
+        # Бронь на 5B тоже не создана
+        self.assertFalse(any(b["seat_number"] == "5B"
+                            for b in self.service.list_bookings()))
 
 
 class TestCancellation(AviakassaTestCase):

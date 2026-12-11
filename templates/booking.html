@@ -2,38 +2,56 @@
 {% block title %}Бронирование — Авиакасса{% endblock %}
 
 {% block content %}
-<h1>Бронирование билета</h1>
+<h1>Бронирование билетов</h1>
 
 <div class="card">
     <h2>Рейс {{ flight.flight_number }}: {{ flight.from_city }} → {{ flight.to_city }}</h2>
     <p>Вылет: {{ flight.departure_time }} · Самолёт: {{ flight.aircraft_model }}</p>
-    <p>Место: <strong>{{ seat.label }}</strong> · Класс: <strong>{{ CLASS_NAMES[seat.travel_class] }}</strong></p>
-    <p class="price">Стоимость билета: <strong>{{ seat.price }} ₽</strong></p>
 </div>
 
 <form class="card" method="post" action="{{ url_for('booking_confirm') }}">
     <input type="hidden" name="flight_id" value="{{ flight.flight_id }}">
-    <input type="hidden" name="seat" value="{{ seat.label }}">
-    <input type="hidden" name="travel_class" value="{{ seat.travel_class }}">
 
-    <h2>Данные пассажира</h2>
-    <div class="form-grid">
-        <label>ФИО *
-            <input type="text" name="full_name" required placeholder="Иванов Иван Петрович">
-        </label>
-        <label>Номер паспорта *
-            <input type="text" name="passport_number" required placeholder="4501 234567">
-        </label>
-        <label>Телефон
-            <input type="tel" name="phone" placeholder="+7 916 123-45-67">
-        </label>
-        <label>E-mail
-            <input type="email" name="email" placeholder="passenger@example.com">
-        </label>
-        <label>Дата рождения
-            <input type="date" name="birth_date">
-        </label>
+    <h2>Выбранные места ({{ seats|length }})</h2>
+    <table class="table">
+        <tr><th>Место</th><th>Класс</th><th>Стоимость</th></tr>
+        {% for s in seats %}
+        <tr>
+            <td><strong>{{ s.label }}</strong></td>
+            <td>{{ CLASS_NAMES[s.travel_class] }}</td>
+            <td>{{ s.price }} ₽</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Данные пассажиров</h2>
+    <p class="hint">Заполните данные пассажира для каждого выбранного места.</p>
+
+    {% for s in seats %}
+    <div class="passenger-block">
+        <h3>Пассажир на место {{ s.label }} ({{ CLASS_NAMES[s.travel_class] }})</h3>
+        <input type="hidden" name="seat" value="{{ s.label }}">
+        <input type="hidden" name="travel_class" value="{{ s.travel_class }}">
+        <div class="form-grid">
+            <label>ФИО *
+                <input type="text" name="full_name" required placeholder="Иванов Иван Петрович">
+            </label>
+            <label>Номер паспорта *
+                <input type="text" name="passport_number" required placeholder="4501 234567">
+            </label>
+            <label>Телефон
+                <input type="tel" name="phone" placeholder="+7 916 123-45-67">
+            </label>
+            <label>E-mail
+                <input type="email" name="email" placeholder="passenger@example.com">
+            </label>
+            <label>Дата рождения
+                <input type="date" name="birth_date">
+            </label>
+        </div>
     </div>
-    <button class="btn btn-primary btn-large" type="submit">Забронировать за {{ seat.price }} ₽</button>
+    {% endfor %}
+
+    <button class="btn btn-primary btn-large" type="submit">Забронировать {{ seats|length }} мест</button>
 </form>
 {% endblock %}

@@ -196,26 +196,88 @@ class AviakassaService:
 
     def add_passenger(self, full_name, passport_number, phone="", email="", birth_date="") -> int:
         """Добавить пассажира. Если с таким паспортом уже есть — возвращаем старый ID (БР-6)."""
-        full_name = (full_name or "").strip()
-        passport_number = (passport_number or "").strip()
+        with self._connect() as conn:
+            passenger_id = self._add_passenger_row(
+                conn, {"full_name": full_name, "passport_number": passport_number,
+                       "phone": phone, "email": email, "birth_date": birth_date})
+            conn.commit()
+            return passenger_id
+
+    # ---------------- Бронирование ----------------
+
+    def _add_passenger_row(self, conn, passenger: dict) -> int:
+        """Вставить пассажира в текущей транзакции (вспомогательная функция)."""
+        full_name = (passenger.get("full_name", "") or "").strip()
+        passport_number = (passenger.get("passport_number", "") or "").strip()
         if not full_name:
             raise ValidationError("Не указано ФИО пассажира")
         if not passport_number:
             raise ValidationError("Не указан номер паспорта")
-        with self._connect() as conn:
-            existing = conn.execute(
-                "SELECT passenger_id FROM passengers WHERE passport_number = ?",
-                (passport_number,)).fetchone()
-            if existing:
-                return existing["passenger_id"]
-            cur = conn.execute(
-                "INSERT INTO passengers (full_name, passport_number, phone, email, birth_date) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (full_name, passport_number, phone, email, birth_date))
-            conn.commit()
-            return cur.lastrowid
+        existing = conn.execute(
+            "SELECT passenger_id FROM passengers WHERE passport_number = ?",
+            (passport_number,)).fetchone()
+        if existing:
+            return existing["passenger_id"]
+        cur = conn.execute(
+            "INSERT INTO passengers (full_name, passport_number, phone, email, birth_date) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (full_name, passport_number, passenger.get("phone", ""),
+             passenger.get("email", ""), passenger.get("birth_date", ""))
+        )
+        return cur.lastrowid
 
-    # ---------------- Бронирование ----------------
+    def create_bookings(self, flight_id: int, assignments: list) -> list:
+        """Бронирование нескольких мест сразу для нескольких пассажиров.
+
+        assignments — список (seat, travel_class, passenger):
+        место, класс и данные пассажира. Все места проверяются
+        предварительно, а все брони и билеты создаются в одной транзакции:
+        либо все брони создаются, либо ни одной.
+        """
+        if not assignments:
+            raise ValidationError("Не выбрано ни одного места")
+
+        flight = self.get_flight(flight_id)
+        if flight["status"] != "scheduled":
+            raise BookingError(f"Рейс {flight['flight_number']} недоступен для бронирования")
+        total = flight["seats_economy"] + flight["seats_business"]
+
+        with self._connect() as conn:
+            taken = self._occupied_seats(conn, flight_id)
+            # Предварительная проверка всех мест и пассажиров
+            plan = []
+            for seat, travel_class, passenger in assignments:
+                if travel_class not in CLASS_COEF:
+                    raise ValidationError(f"Неизвестный класс обслуживания: {travel_class}")
+                seat_idx = seat_index_from_label(seat)
+                if seat_idx < 1 or seat_idx > total:
+                    raise BookingError(f"Места {seat} нет на этом рейсе")
+                if ("business" if seat_idx <= flight["seats_business"] else "economy") != travel_class:
+                    raise BookingError(f"Место {seat} не соответствует классу")
+                if seat_idx in taken:
+                    raise BookingError(f"Место {seat} уже занято")
+                plan.append((seat_idx, travel_class, passenger))
+            # Проверка пассажиров
+            plan = [
+                (seat_idx, travel_class, self._add_passenger_row(conn, passenger))
+                for seat_idx, travel_class, passenger in plan
+            ]
+            # Все проверки прошли — создаем брони и билеты одной транзакцией
+            booking_ids = []
+            for seat_idx, travel_class, passenger_id in plan:
+                price = self.calculate_price(flight_id, travel_class)
+                cur = conn.execute(
+                    "INSERT INTO bookings (passenger_id, flight_id, total_price) "
+                    "VALUES (?, ?, ?)",
+                    (passenger_id, flight_id, price))
+                booking_id = cur.lastrowid
+                conn.execute(
+                    "INSERT INTO tickets (booking_id, seat_number, travel_class, price) "
+                    "VALUES (?, ?, ?, ?)",
+                    (booking_id, seat_label(seat_idx), travel_class, price))
+                booking_ids.append(booking_id)
+            conn.commit()
+        return [self.get_booking(bid) for bid in booking_ids]
 
     def create_booking(self, passenger: dict, flight_id: int, seat: str, travel_class: str) -> dict:
         """Основная функция: проверки, затем бронь + билет одной транзакцией."""
