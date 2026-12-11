@@ -59,38 +59,55 @@ def flight_detail(flight_id: int):
 
 # ---------- Бронирование ----------
 
-@app.route("/booking/<int:flight_id>/<seat>")
-def booking_form(flight_id: int, seat: str):
-    # Форма бронирования конкретного места. Место должно быть на этом рейсе и свободным
+@app.route("/booking/<int:flight_id>")
+def booking_form(flight_id: int):
+    # Форма бронирования: выбранные места (чекбоксы на карте). Места должны быть на рейсе и свободными
     try:
         flight = service.get_flight(flight_id)
-        seats = {s["label"]: s for s in service.get_seat_map(flight_id)}
-        seat_info = seats.get(seat.upper())
-        if seat_info is None:
-            raise AviakassaError(f"Места {seat} нет на этом рейсе")
-        if seat_info["occupied"]:
-            raise AviakassaError(f"Место {seat} уже занято")
+        seat_map = {s["label"]: s for s in service.get_seat_map(flight_id)}
+        seats = []
+        for seat in request.args.getlist("seat"):
+            seat_info = seat_map.get(seat.upper())
+            if seat_info is None:
+                raise AviakassaError(f"Места {seat} нет на этом рейсе")
+            if seat_info["occupied"]:
+                raise AviakassaError(f"Место {seat} уже занято")
+            seats.append(seat_info)
+        if not seats:
+            raise AviakassaError("Не выбрано ни одного места")
     except AviakassaError as exc:
         flash(str(exc), "error")
         return redirect(url_for("flight_detail", flight_id=flight_id))
-    return render_template("booking.html", flight=flight, seat=seat_info)
+    return render_template("booking.html", flight=flight, seats=seats)
 
 
 @app.route("/booking/confirm", methods=["POST"])
 def booking_confirm():
-    # Сама бронирование: принимаем данные из формы, создаем бронь, показываем билет
+    # Бронирование: для каждого выбранного места — пассажир. Все брони создаются одной транзакцией
     flight_id = int(request.form["flight_id"])
-    passenger = {
-        k: request.form.get(k, "")
-        for k in ("full_name", "passport_number", "phone", "email", "birth_date")
-    }
+    seats = request.form.getlist("seat")
+    classes = request.form.getlist("travel_class")
+    names = request.form.getlist("full_name")
+    passports = request.form.getlist("passport_number")
+    phones = request.form.getlist("phone")
+    emails = request.form.getlist("email")
+    births = request.form.getlist("birth_date")
+    assignments = []
+    for i, (seat, travel_class) in enumerate(zip(seats, classes)):
+        passenger = {
+            "full_name": names[i] if i < len(names) else "",
+            "passport_number": passports[i] if i < len(passports) else "",
+            "phone": phones[i] if i < len(phones) else "",
+            "email": emails[i] if i < len(emails) else "",
+            "birth_date": births[i] if i < len(births) else "",
+        }
+        assignments.append((seat, travel_class, passenger))
     try:
-        booking = service.create_booking(
-            passenger, flight_id, request.form["seat"], request.form["travel_class"])
+        bookings = service.create_bookings(flight_id, assignments)
     except AviakassaError as exc:
         flash(str(exc), "error")
         return redirect(url_for("flight_detail", flight_id=flight_id))
-    return render_template("confirmation.html", booking=booking)
+    return render_template("confirmation.html", bookings=bookings)
 
 
 @app.route("/bookings")

@@ -19,6 +19,7 @@
     <span class="seat taken"></span> занято
 </p>
 
+<form method="get" action="{{ url_for('booking_form', flight_id=flight.flight_id) }}">
 <div class="card seatmap">
     <div class="cabin-label">Нос самолёта →</div>
     {% for row_num, seats in seat_rows.items() %}
@@ -28,11 +29,15 @@
             {% if s.occupied %}
                 <span class="seat taken" title="Место {{ s.label }} занято">{{ s.label }}</span>
             {% elif s.travel_class == 'business' %}
-                <a class="seat free biz" href="{{ url_for('booking_form', flight_id=flight.flight_id, seat=s.label) }}"
-                   title="Место {{ s.label }}, бизнес, {{ s.price }} ₽">{{ s.label }}</a>
+                <label class="seat free biz" title="Место {{ s.label }}, бизнес, {{ s.price }} ₽">
+                    <input type="checkbox" name="seat" value="{{ s.label }}" class="seat-check">
+                    {{ s.label }}
+                </label>
             {% else %}
-                <a class="seat free" href="{{ url_for('booking_form', flight_id=flight.flight_id, seat=s.label) }}"
-                   title="Место {{ s.label }}, эконом, {{ s.price }} ₽">{{ s.label }}</a>
+                <label class="seat free" title="Место {{ s.label }}, эконом, {{ s.price }} ₽">
+                    <input type="checkbox" name="seat" value="{{ s.label }}" class="seat-check">
+                    {{ s.label }}
+                </label>
             {% endif %}
         {% endfor %}
     </div>
@@ -40,5 +45,9 @@
     <div class="cabin-label">← Хвост самолёта</div>
 </div>
 
-<p>Нажмите на свободное место, чтобы забронировать его.</p>
+<div class="card">
+    <button class="btn btn-primary btn-large" type="submit">Выбрать места и перейти к бронированию</button>
+    <p class="hint">Отметьте одно или несколько свободных мест — для каждого можно указать пассажира.</p>
+</div>
+</form>
 {% endblock %}

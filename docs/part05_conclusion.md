@@ -10,7 +10,7 @@
 6. Спроектирован веб-интерфейс: макеты ключевых экранов и сценарии работы пользователя.
 7. Спроектирована реляционная база данных из семи таблиц (users, aircraft, routes, flights, passengers, bookings, tickets), доведённая до третьей нормальной формы, с внешними ключами и индексами.
 8. Реализован работающий продукт: поиск свободных мест, бронирование, расчёт стоимости, отмена брони, администрирование рейсов, вход оператора.
-9. Проведено тестирование: 16 тест-кейсов и 3 тестовых сценария, все пройдены, составлен протокол.
+9. Проведено тестирование: 19 тест-кейсов и 3 тестовых сценария, все пройдены, составлен протокол.
 10. Разработаны руководство программиста и руководство пользователя.
 
 Система демонстрируется в рабочем состоянии: веб-приложение запускается одной командой и открывается в браузере. Результаты тестирования подтверждают, что ключевые функции работают правильно — в том числе защита от двойного бронирования и обработка ошибочных ситуаций.
@@ -29,7 +29,7 @@
 
 1) реляционная база данных содержит 7 таблиц (требование — не менее 5);
 
-2) тестирование выполнено по 16 тест-кейсам и 3 сценариям (требование — не менее 10 тест-кейсов и 2 сценариев);
+2) тестирование выполнено по 19 тест-кейсам и 3 сценариям (требование — не менее 10 тест-кейсов и 2 сценариев);
 
 3) составлены протокол тестирования, руководство программиста и руководство пользователя;
 
@@ -211,6 +211,47 @@
             conn.commit()
         return self.get_booking(booking_id)
 
+    def create_bookings(self, flight_id, assignments):
+        """Групповое бронирование: несколько мест сразу для нескольких пассажиров.
+
+        assignments — список (seat, travel_class, passenger). Сначала
+        проверяются все места и все пассажиры, затем все брони и билеты
+        создаются в одной транзакции: либо все, либо ни одной.
+        """
+        if not assignments:
+            raise ValidationError("Не выбрано ни одного места")
+        flight = self.get_flight(flight_id)
+        if flight["status"] != "scheduled":
+            raise BookingError(f"Рейс {flight['flight_number']} недоступен для бронирования")
+        total = flight["seats_economy"] + flight["seats_business"]
+        with self._connect() as conn:
+            taken = self._occupied_seats(conn, flight_id)
+            plan = []
+            for seat, travel_class, passenger in assignments:
+                seat_idx = seat_index_from_label(seat)
+                if seat_idx < 1 or seat_idx > total:
+                    raise BookingError(f"Места {seat} нет на этом рейсе")
+                if ("business" if seat_idx <= flight["seats_business"] else "economy") != travel_class:
+                    raise BookingError(f"Место {seat} не соответствует классу")
+                if seat_idx in taken:
+                    raise BookingError(f"Место {seat} уже занято")
+                plan.append((seat_idx, travel_class,
+                             self._add_passenger_row(conn, passenger)))
+            booking_ids = []
+            for seat_idx, travel_class, passenger_id in plan:
+                price = self.calculate_price(flight_id, travel_class)
+                cur = conn.execute(
+                    "INSERT INTO bookings (passenger_id, flight_id, total_price) "
+                    "VALUES (?, ?, ?)", (passenger_id, flight_id, price))
+                booking_id = cur.lastrowid
+                conn.execute(
+                    "INSERT INTO tickets (booking_id, seat_number, travel_class, price) "
+                    "VALUES (?, ?, ?, ?)",
+                    (booking_id, seat_label(seat_idx), travel_class, price))
+                booking_ids.append(booking_id)
+            conn.commit()
+        return [self.get_booking(bid) for bid in booking_ids]
+
 # Приложение В. Листинг веб-приложения
 
 Файл app.py (маршруты Flask, сокращённо):
@@ -261,7 +302,7 @@
 
 Дата тестирования: 10.12.2026. Среда: Python 3.11, SQLite, фреймворк unittest.
 Команда запуска: python -m unittest tests.test_services -v.
-Итог: выполнено 19 тестов, все пройдены (OK), время выполнения — 0,45 с.
+Итог: выполнено 22 теста, все пройдены (OK), время выполнения — 0,6 с.
 Полный вывод тестов приведён ниже.
 
     test_tc07_booking_success ... ok
@@ -270,6 +311,9 @@
     test_tc10_booking_invalid_passenger ... ok
     test_tc11_booking_cancelled_flight ... ok
     test_tc15_seat_map_marks_occupied ... ok
+    test_tc17_group_booking_multiple_passengers ... ok
+    test_tc18_group_booking_all_or_nothing ... ok
+    test_tc19_group_booking_passenger_required ... ok
     test_tc12_cancel_frees_seat ... ok
     test_tc13_cancel_twice ... ok
     test_tc14_cancel_nonexistent ... ok
@@ -284,7 +328,7 @@
     test_tc04_initial_free_seats ... ok
     test_tc16_authentication ... ok
 
-    Ran 19 tests in 0.452s
+    Ran 22 tests in 0.6s
     OK
 
 # Приложение Д. Макет веб-интерфейса

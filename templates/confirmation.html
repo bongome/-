@@ -4,10 +4,10 @@
 {% block content %}
 <h1>✅ Бронирование подтверждено</h1>
 
+{% for booking in bookings %}
 <div class="card ticket">
-    <h2>Электронный билет</h2>
+    <h2>Электронный билет №{{ booking.booking_id }}</h2>
     <table class="table ticket-table">
-        <tr><th>Номер бронирования</th><td>{{ booking.booking_id }}</td></tr>
         <tr><th>Пассажир</th><td>{{ booking.full_name }} (паспорт {{ booking.passport_number }})</td></tr>
         <tr><th>Рейс</th><td>{{ booking.flight_number }}</td></tr>
         <tr><th>Маршрут</th><td>{{ booking.from_city }} → {{ booking.to_city }}</td></tr>
@@ -17,8 +17,10 @@
         <tr><th>Стоимость</th><td><strong>{{ booking.ticket_price }} ₽</strong></td></tr>
         <tr><th>Статус</th><td>{{ booking.status }}</td></tr>
     </table>
-    <p>Сохраните номер бронирования для отмены или изменения билета.</p>
-    <a class="btn btn-primary" href="{{ url_for('bookings') }}">К бронированиям</a>
-    <a class="btn" href="{{ url_for('index') }}">Новый поиск</a>
 </div>
+{% endfor %}
+
+<p>Сохраните номера бронирований для отмены или изменения билетов.</p>
+<a class="btn btn-primary" href="{{ url_for('bookings') }}">К бронированиям</a>
+<a class="btn" href="{{ url_for('index') }}">Новый поиск</a>
 {% endblock %}

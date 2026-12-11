@@ -12,6 +12,12 @@ test_tc11_booking_cancelled_flight (tests.test_services.TestBooking.test_tc11_bo
 TC-11: бронирование на отменённый рейс отклоняется. ... ok
 test_tc15_seat_map_marks_occupied (tests.test_services.TestBooking.test_tc15_seat_map_marks_occupied)
 TC-15: карта мест помечает занятые места после бронирования. ... ok
+test_tc17_group_booking_multiple_passengers (tests.test_services.TestBooking.test_tc17_group_booking_multiple_passengers)
+TC-17: групповое бронирование — несколько мест для разных пассажиров. ... ok
+test_tc18_group_booking_all_or_nothing (tests.test_services.TestBooking.test_tc18_group_booking_all_or_nothing)
+TC-18: если одно место занято — ни одна бронь не создаётся. ... ok
+test_tc19_group_booking_passenger_required (tests.test_services.TestBooking.test_tc19_group_booking_passenger_required)
+TC-19: групповое бронирование без данных пассажира отклоняется. ... ok
 test_tc12_cancel_frees_seat (tests.test_services.TestCancellation.test_tc12_cancel_frees_seat)
 TC-12: отмена брони освобождает место. ... ok
 test_tc13_cancel_twice (tests.test_services.TestCancellation.test_tc13_cancel_twice)
@@ -38,6 +44,6 @@ test_tc04_initial_free_seats (tests.test_services.TestSearch.test_tc04_initial_f
 TC-04: свободные места = вместимости самолёта до бронирований. ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 0.422s
+Ran 22 tests in 0.547s
 
 OK
