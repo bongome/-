@@ -1,94 +1,67 @@
-"""Веб-приложение ИС «Авиакасса» (Flask).
-
-Точка входа:  python app.py
-Приложение доступно по адресу http://localhost:5000
-
-Маршруты:
-    /                      — форма поиска рейсов
-    /flights               — результаты поиска
-    /flight/<id>           — рейс и карта мест
-    /booking/<id>/<seat>   — форма бронирования
-    /booking/confirm       — оформление брони (POST)
-    /bookings              — список бронирований
-    /booking/<id>/cancel   — отмена брони (POST)
-    /passengers            — пассажиры
-    /admin                 — администрирование рейсов
-    /login, /logout        — вход/выход оператора
-"""
-
-from __future__ import annotations
+# Веб-сервер ИС «Авиакасса» на Flask.
+# Запуск:  python app.py   →   http://localhost:5000
 
 from datetime import date, timedelta
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 from aviakassa.database import ensure_database
-from aviakassa.services import (
-    CLASS_NAMES,
-    AviakassaError,
-    AviakassaService,
-    seat_label,
-)
+from aviakassa.services import CLASS_NAMES, AviakassaError, AviakassaService, seat_label
 
 app = Flask(__name__)
-app.secret_key = "aviakassa-coursework-secret-key"
+app.secret_key = "aviakassa-secret"   # нужен для флекса-сообщений и сессии
 service = AviakassaService()
 
 
+# Перед каждым шаблоном передаем имя текущего пользователя и переводчики классов
 @app.context_processor
 def inject_globals():
-    user = session.get("user")
-    return {"current_user": user, "CLASS_NAMES": CLASS_NAMES}
+    return {"current_user": session.get("user"), "CLASS_NAMES": CLASS_NAMES}
 
 
-# ----------------------------------------------------------------------
-# Поиск и просмотр рейсов
-# ----------------------------------------------------------------------
+# ---------- Поиск и просмотр рейсов ----------
+
 @app.route("/")
 def index():
-    cities = service.list_cities()
-    tomorrow = (date.today() + timedelta(days=1)).isoformat()
-    return render_template("index.html", cities=cities, default_date=tomorrow)
+    # Главная страница: список городов + поле даты по умолчанию — завтра
+    return render_template(
+        "index.html",
+        cities=service.list_cities(),
+        default_date=(date.today() + timedelta(days=1)).isoformat(),
+    )
 
 
 @app.route("/flights")
 def flights():
-    from_city = request.args.get("from_city") or None
-    to_city = request.args.get("to_city") or None
-    travel_date = request.args.get("date") or None
-    results = service.search_flights(from_city, to_city, travel_date)
+    # Страница результатов поиска: берем параметры из строки запроса
+    params = {k: (request.args.get(k) or None) for k in ("from_city", "to_city", "date")}
     return render_template(
         "flights.html",
-        flights=results,
-        from_city=from_city,
-        to_city=to_city,
-        travel_date=travel_date,
+        flights=service.search_flights(**params),
+        **params,
     )
 
 
 @app.route("/flight/<int:flight_id>")
 def flight_detail(flight_id: int):
+    # Страница рейса: подробности и карта мест, сгруппированная по рядам
     try:
         flight = service.get_flight(flight_id)
         seats = service.get_seat_map(flight_id)
     except AviakassaError as exc:
         flash(str(exc), "error")
         return redirect(url_for("index"))
-    # Группируем места по рядам для карты салона
-    rows: dict[int, list[dict]] = {}
+    rows = {}
     for seat in seats:
-        row_num = int(seat["label"][:-1])
-        rows.setdefault(row_num, []).append(seat)
-    return render_template(
-        "flight.html", flight=flight, seat_rows=rows, seat_label=seat_label
-    )
+        rows.setdefault(int(seat["label"][:-1]), []).append(seat)   # «12A» → ряд 12
+    return render_template("flight.html", flight=flight, seat_rows=rows, seat_label=seat_label)
 
 
-# ----------------------------------------------------------------------
-# Бронирование
-# ----------------------------------------------------------------------
+# ---------- Бронирование ----------
+
 @app.route("/booking/<int:flight_id>/<seat>")
 def booking_form(flight_id: int, seat: str):
+    # Форма бронирования конкретного места. Место должно быть на этом рейсе и свободным
     try:
         flight = service.get_flight(flight_id)
         seats = {s["label"]: s for s in service.get_seat_map(flight_id)}
@@ -100,25 +73,20 @@ def booking_form(flight_id: int, seat: str):
     except AviakassaError as exc:
         flash(str(exc), "error")
         return redirect(url_for("flight_detail", flight_id=flight_id))
-    return render_template(
-        "booking.html", flight=flight, seat=seat_info
-    )
+    return render_template("booking.html", flight=flight, seat=seat_info)
 
 
 @app.route("/booking/confirm", methods=["POST"])
 def booking_confirm():
+    # Сама бронирование: принимаем данные из формы, создаем бронь, показываем билет
     flight_id = int(request.form["flight_id"])
-    seat = request.form["seat"]
-    travel_class = request.form["travel_class"]
     passenger = {
-        "full_name": request.form.get("full_name", ""),
-        "passport_number": request.form.get("passport_number", ""),
-        "phone": request.form.get("phone", ""),
-        "email": request.form.get("email", ""),
-        "birth_date": request.form.get("birth_date", ""),
+        k: request.form.get(k, "")
+        for k in ("full_name", "passport_number", "phone", "email", "birth_date")
     }
     try:
-        booking = service.create_booking(passenger, flight_id, seat, travel_class)
+        booking = service.create_booking(
+            passenger, flight_id, request.form["seat"], request.form["travel_class"])
     except AviakassaError as exc:
         flash(str(exc), "error")
         return redirect(url_for("flight_detail", flight_id=flight_id))
@@ -127,13 +95,15 @@ def booking_confirm():
 
 @app.route("/bookings")
 def bookings():
+    # Список всех броней, с фильтром по статусу из строки запроса
     status = request.args.get("status") or None
-    all_bookings = service.list_bookings(status=status)
-    return render_template("bookings.html", bookings=all_bookings, status=status)
+    return render_template("bookings.html", bookings=service.list_bookings(status=status),
+                           status=status)
 
 
 @app.route("/booking/<int:booking_id>/cancel", methods=["POST"])
 def booking_cancel(booking_id: int):
+    # Отмена брони. Ошибку (например, уже отменена) показываем флексом
     try:
         service.cancel_booking(booking_id)
         flash(f"Бронирование №{booking_id} отменено, место освобождено.", "success")
@@ -142,9 +112,8 @@ def booking_cancel(booking_id: int):
     return redirect(url_for("bookings"))
 
 
-# ----------------------------------------------------------------------
-# Пассажиры
-# ----------------------------------------------------------------------
+# ---------- Пассажиры ----------
+
 @app.route("/passengers")
 def passengers():
     return render_template("passengers.html", passengers=service.list_passengers())
@@ -152,47 +121,37 @@ def passengers():
 
 @app.route("/passengers/add", methods=["POST"])
 def passenger_add():
+    # Добавление пассажира в справочник
     try:
         service.add_passenger(
-            request.form.get("full_name", ""),
-            request.form.get("passport_number", ""),
-            request.form.get("phone", ""),
-            request.form.get("email", ""),
-            request.form.get("birth_date", ""),
-        )
+            request.form.get("full_name", ""), request.form.get("passport_number", ""),
+            request.form.get("phone", ""), request.form.get("email", ""),
+            request.form.get("birth_date", ""))
         flash("Пассажир добавлен.", "success")
     except AviakassaError as exc:
         flash(str(exc), "error")
     return redirect(url_for("passengers"))
 
 
-# ----------------------------------------------------------------------
-# Администрирование
-# ----------------------------------------------------------------------
+# ---------- Администрирование (только после входа) ----------
+
 @app.route("/admin")
 def admin():
     if not session.get("user"):
         flash("Требуется вход оператора.", "error")
         return redirect(url_for("login"))
-    return render_template(
-        "admin.html",
-        flights=service.list_all_flights(),
-        routes=service.list_routes(),
-        aircraft=service.list_aircraft(),
-    )
+    return render_template("admin.html", flights=service.list_all_flights(),
+                           routes=service.list_routes(), aircraft=service.list_aircraft())
 
 
 @app.route("/admin/flight/add", methods=["POST"])
 def admin_flight_add():
+    # Добавление рейса из формы админ-страницы
     try:
         service.add_flight(
-            int(request.form["route_id"]),
-            int(request.form["aircraft_id"]),
-            request.form.get("flight_number", ""),
-            request.form.get("departure_time", ""),
-            request.form.get("arrival_time", ""),
-            float(request.form.get("base_price", 0) or 0),
-        )
+            int(request.form["route_id"]), int(request.form["aircraft_id"]),
+            request.form.get("flight_number", ""), request.form.get("departure_time", ""),
+            request.form.get("arrival_time", ""), float(request.form.get("base_price", 0) or 0))
         flash("Рейс добавлен.", "success")
     except (AviakassaError, ValueError) as exc:
         flash(str(exc), "error")
@@ -201,6 +160,7 @@ def admin_flight_add():
 
 @app.route("/admin/flight/<int:flight_id>/cancel", methods=["POST"])
 def admin_flight_cancel(flight_id: int):
+    # Отмена рейса
     try:
         service.cancel_flight(flight_id)
         flash(f"Рейс №{flight_id} отменён.", "success")
@@ -209,15 +169,13 @@ def admin_flight_cancel(flight_id: int):
     return redirect(url_for("admin"))
 
 
-# ----------------------------------------------------------------------
-# Аутентификация
-# ----------------------------------------------------------------------
+# ---------- Вход и выход ----------
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         user = service.authenticate(
-            request.form.get("username", ""), request.form.get("password", "")
-        )
+            request.form.get("username", ""), request.form.get("password", ""))
         if user:
             session["user"] = {"username": user["username"], "role": user["role"]}
             flash(f"Добро пожаловать, {user['username']}!", "success")
@@ -234,5 +192,5 @@ def logout():
 
 
 if __name__ == "__main__":
-    ensure_database()
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    ensure_database()   # БД создается и заполняется при первом запуске
+    app.run(host="0.0.0.0", port=5000)
