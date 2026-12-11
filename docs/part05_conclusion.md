@@ -1,57 +1,66 @@
 # Заключение
 
-В ходе выполнения курсового проекта разработана информационная система «Авиакасса», автоматизирующая бронирование авиабилетов. Все поставленные задачи решены:
+В ходе курсового проекта была разработана информационная система «Авиакасса», которая автоматизирует бронирование авиабилетов. Все задачи, поставленные в техническом задании, выполнены:
 
-1. Проведён анализ предметной области и программных аналогов (GDS-системы, агрегаторы, локальные решения).
-2. Разработано техническое задание в соответствии с ГОСТ 34.602-89.
-3. Обоснован выбор средств реализации: язык Python, СУБД SQLite, среда PyCharm, веб-фреймворк Flask, система контроля версий Git.
-4. Спроектирована архитектура системы: контекстная диаграмма IDEF0, диаграммы UML (вариантов использования, классов, последовательности), трёхуровневая архитектура приложения.
-5. Разработаны алгоритмы поиска рейсов, бронирования и отмены брони (блок-схемы по ГОСТ 19.701-90), формула расчёта стоимости с учётом класса обслуживания.
+1. Проведён анализ предметной области и рассмотрены существующие аналоги (GDS-системы, агрегаторы, локальные решения).
+2. Разработано техническое задание по ГОСТ 34.602-89.
+3. Обоснован выбор средств реализации: язык Python, СУБД SQLite, среда PyCharm, веб-фреймворк Flask, Git.
+4. Спроектирована архитектура системы: контекстная диаграмма IDEF0, диаграммы UML (варианты использования, классов, последовательности), трёхуровневая структура приложения.
+5. Разработаны алгоритмы поиска рейсов, бронирования и отмены брони (блок-схемы по ГОСТ 19.701-90) и формула расчёта стоимости по классу обслуживания.
 6. Спроектирован веб-интерфейс: макеты ключевых экранов и сценарии работы пользователя.
-7. Спроектирована реляционная база данных из семи таблиц (users, aircraft, routes, flights, passengers, bookings, tickets), нормализованная до третьей нормальной формы, с внешними ключами и индексами.
-8. Реализован программный продукт: поиск свободных мест, бронирование, расчёт стоимости по классам, отмена брони, администрирование рейсов, аутентификация оператора.
-9. Проведено тестирование: 16 тест-кейсов и 3 тестовых сценария, все тесты пройдены, составлен протокол тестирования.
+7. Спроектирована реляционная база данных из семи таблиц (users, aircraft, routes, flights, passengers, bookings, tickets), доведённая до третьей нормальной формы, с внешними ключами и индексами.
+8. Реализован работающий продукт: поиск свободных мест, бронирование, расчёт стоимости, отмена брони, администрирование рейсов, вход оператора.
+9. Проведено тестирование: 16 тест-кейсов и 3 тестовых сценария, все пройдены, составлен протокол.
 10. Разработаны руководство программиста и руководство пользователя.
 
-Система продемонстрирована в рабочем состоянии: веб-приложение запускается одной командой и доступно в браузере. Результаты тестирования подтверждают корректность реализации ключевых функций, включая защиту от двойного бронирования и обработку ошибочных ситуаций.
+Система демонстрируется в рабочем состоянии: веб-приложение запускается одной командой и открывается в браузере. Результаты тестирования подтверждают, что ключевые функции работают правильно — в том числе защита от двойного бронирования и обработка ошибочных ситуаций.
 
-Цель курсового проекта достигнута. Разработанная система может служить основой для дальнейшего развития (подключение оплаты, уведомления по e-mail, миграция на PostgreSQL) и использоваться в учебных целях.
+Цель курсового проекта достигнута. Система может служить основой для дальнейшего развития: подключение оплаты, отправка билетов по e-mail, перенос на PostgreSQL при росте нагрузки. Также она пригодна для учебных целей — в ней виден весь цикл разработки от проекта до тестирования.
 
 ## Результаты практической реализации
 
-В ходе разработки системой реализованы все запланированные функции. Ядро системы (слой данных и сервисный слой) обеспечивает хранение и обработку сведений о самолётах, маршрутах, рейсах, пассажирах, бронированиях и билетах. Веб-интерфейс на базе Flask обеспечивает доступ пользователей к функциям поиска, бронирования, отмены и администрирования. Представлено два класса обслуживания с коэффициентами 1,0 и 1,8, что позволяет рассчитывать стоимость билета в зависимости от класса места.
+Все запланированные функции реализованы. Ядро системы (слой данных и сервисный слой) хранит и обрабатывает сведения о самолётах, маршрутах, рейсах, пассажирах, бронированиях и билетах. Веб-интерфейс на Flask даёт пользователям доступ к поиску, бронированию, отмене и администрированию. Поддержаны два класса обслуживания с коэффициентами 1,0 и 1,8, поэтому стоимость билета считается в зависимости от класса места.
 
-Проведённая проверка показывает, что все функциональные требования технического задания выполнены, дефекты, относящиеся к критическим, не выявлены. Надёжность системы подтверждена набором модульных тестов и сценарными тестами. Достоверность модели данных подтверждена нормализованной структурой из семи таблиц с внешними ключами и индексами.
+Проведённая проверка показывает: функциональные требования технического задания выполнены, критических дефектов не выявлено. Надёжность системы подтверждена модульными и сценарными тестами. Модель данных подтверждена нормализованной структурой из семи таблиц с внешними ключами и индексами.
 
 ## Соответствие требованиям
 
-Разработанная информационная система соответствует требованиям задания и положениям ГОСТ 34.602-89:
+Разработанная система соответствует требованиям задания и ГОСТ 34.602-89:
 
-- реляционная база данных содержит 7 таблиц (требование — не менее 5);
-- тестирование выполнено по 16 тест-кейсам и 3 сценариям (требование — не менее 10 тест-кейсов и 2 сценариев);
-- составлены протокол тестирования, руководство программиста и руководство пользователя;
-- опубликована нормализованная ER-модель и полная проектная документация (диаграммы UML, IDEF0, блок-схемы, макеты интерфейса);
-- репозиторий проектов ведётся в Git, каждый этап разработки отражён в коммитах;
-- объём пояснительной записки соответствует требуемому в пределах 30–40 страниц формата А4.
+1) реляционная база данных содержит 7 таблиц (требование — не менее 5);
+
+2) тестирование выполнено по 16 тест-кейсам и 3 сценариям (требование — не менее 10 тест-кейсов и 2 сценариев);
+
+3) составлены протокол тестирования, руководство программиста и руководство пользователя;
+
+4) приведена нормализованная ER-модель и полная проектная документация (диаграммы UML, IDEF0, блок-схемы, макеты интерфейса);
+
+5) репозиторий ведётся в Git, каждый этап разработки отражён в коммитах;
+
+6) объём пояснительной записки соответствует требуемому — 30–40 страниц формата А4.
 
 # Список использованных источников
 
 1. ГОСТ 34.602-89. Информационная технология. Комплекс стандартов на автоматизированные системы. Техническое задание на создание автоматизированной системы. — М.: Издательство стандартов, 1990.
 2. ГОСТ 19.701-90. Единая система программной документации. Схемы алгоритмов, программ, данных и систем. Обозначения условные и правила выполнения. — М.: Издательство стандартов, 1991.
-3. Буч, Г. Язык UML. Руководство пользователя / Г. Буч, Дж. Рамбо, И. Якобсон. — М.: ДМК Пресс, 2006. — 496 с.
-4. Марко, Д. Методология структурного анализа и проектирования (SADT) / Д. Марко. — М.: МетаТехнология, 1993.
-5. Дейт, К. Дж. Введение в системы баз данных / К. Дж. Дейт. — М.: Вильямс, 2006. — 1328 с.
-6. Хомоненко, А. Д. Базы данных: учебник для высших учебных заведений / А. Д. Хомоненко, В. М. Цыганков, М. Г. Мальцев. — СПб.: КОРОНА принт, 2006. — 736 с.
-7. Лутц, М. Изучаем Python / М. Лутц. — СПб.: Питер, 2019. — 832 с.
-8. Документация Flask. — URL: https://flask.palletsprojects.com (дата обращения: 10.12.2026).
-9. Документация SQLite. — URL: https://www.sqlite.org (дата обращения: 10.12.2026).
-10. Документация Python (модуль unittest). — URL: https://docs.python.org/3/library/unittest.html (дата обращения: 10.12.2026).
-11. Amadeus. Global Distribution System. — URL: https://amadeus.com (дата обращения: 10.12.2026).
-12. Aviasales. Поиск авиабилетов. — URL: https://www.aviasales.ru (дата обращения: 10.12.2026).
+3. ГОСТ 2.301-68. Единая система конструкторской документации. Форматы листов и оформление документов. — М.: Издательство стандартов, 1968.
+4. Буч, Г. Язык UML. Руководство пользователя / Г. Буч, Дж. Рамбо, И. Якобсон. — М.: ДМК Пресс, 2006. — 496 с.
+5. Марко, Д. Методология структурного анализа и проектирования (SADT) / Д. Марко. — М.: МетаТехнология, 1993.
+6. Дейт, К. Дж. Введение в системы баз данных / К. Дж. Дейт. — М.: Вильямс, 2006. — 1328 с.
+7. Хомоненко, А. Д. Базы данных: учебник для высших учебных заведений / А. Д. Хомоненко, В. М. Цыганков, М. Г. Мальцев. — СПб.: КОРОНА принт, 2006. — 736 с.
+8. Лутц, М. Изучаем Python / М. Лутц. — СПб.: Питер, 2019. — 832 с.
+9. Документация Flask. — URL: https://flask.palletsprojects.com (дата обращения: 10.12.2026).
+10. Документация SQLite. — URL: https://www.sqlite.org (дата обращения: 10.12.2026).
+11. Документация Python (модуль unittest). — URL: https://docs.python.org/3/library/unittest.html (дата обращения: 10.12.2026).
+12. Amadeus. Global Distribution System. — URL: https://amadeus.com (дата обращения: 10.12.2026).
+13. Aviasales. Поиск авиабилетов. — URL: https://www.aviasales.ru (дата обращения: 10.12.2026).
 
 # Приложение А. Листинг модуля базы данных
 
-Модуль aviakassa/database.py содержит схему базы данных (7 таблиц), функции подключения и наполнения демонстрационными данными.
+Модуль aviakassa/database.py: схема базы данных (7 таблиц), подключение и наполнение тестовыми данными.
+
+    # Схема базы данных ИС «Авиакасса»
+    # 7 таблиц: пользователи, самолёты, маршруты, рейсы, пассажиры, бронирования, билеты
 
     SCHEMA = """
     PRAGMA foreign_keys = ON;
@@ -73,10 +82,10 @@
     );
 
     CREATE TABLE IF NOT EXISTS routes (
-        route_id   INTEGER PRIMARY KEY AUTOINCREMENT,
-        from_city  TEXT NOT NULL,
-        to_city    TEXT NOT NULL,
-        distance_km INTEGER NOT NULL CHECK (distance_km > 0),
+        route_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_city    TEXT NOT NULL,
+        to_city      TEXT NOT NULL,
+        distance_km  INTEGER NOT NULL CHECK (distance_km > 0),
         UNIQUE (from_city, to_city)
     );
 
@@ -120,27 +129,33 @@
         issue_date   TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
-    CREATE INDEX IF NOT EXISTS idx_flights_route_date
-        ON flights (route_id, departure_time);
-    CREATE INDEX IF NOT EXISTS idx_bookings_flight_status
-        ON bookings (flight_id, status);
-    CREATE INDEX IF NOT EXISTS idx_tickets_booking
-        ON tickets (booking_id);
+    CREATE INDEX IF NOT EXISTS idx_flights_route_date ON flights (route_id, departure_time);
+    CREATE INDEX IF NOT EXISTS idx_bookings_flight_status ON bookings (flight_id, status);
+    CREATE INDEX IF NOT EXISTS idx_tickets_booking ON tickets (booking_id);
     """
 
-    def get_connection(db_path=DEFAULT_DB_PATH):
+    def hash_password(password: str) -> str:
+        """Хеширование пароля: SHA-256 со статической солью."""
+        return hashlib.sha256(("aviakassa_salt" + password).encode()).hexdigest()
+
+    def get_connection(db_path=DB_PATH):
         conn = sqlite3.connect(db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         return conn
 
-    def init_db(db_path=DEFAULT_DB_PATH):
+    def init_db(db_path=DB_PATH):
         conn = get_connection(db_path)
-        try:
-            conn.executescript(SCHEMA)
-            conn.commit()
-        finally:
-            conn.close()
+        conn.executescript(SCHEMA)
+        conn.commit()
+        conn.close()
+
+    def ensure_database(db_path=DB_PATH):
+        init_db(db_path)
+        conn = get_connection(db_path)
+        if conn.execute("SELECT COUNT(*) FROM flights").fetchone()[0] == 0:
+            seed_db(conn)
+        conn.close()
 
 # Приложение Б. Листинг модуля бизнес-логики
 
@@ -149,30 +164,31 @@
     CLASS_COEF = {"economy": 1.0, "business": 1.8}
 
     def calculate_price(self, flight_id, travel_class):
-        """Стоимость билета: базовая цена рейса × коэффициент класса."""
+        """Цена билета: базовая цена рейса × коэффициент класса."""
         if travel_class not in CLASS_COEF:
-            raise ValidationError(f"Неизвестный класс: {travel_class}")
-        flight = self.get_flight(flight_id)
-        return round(flight["base_price"] * CLASS_COEF[travel_class], 2)
+            raise ValidationError(f"Неизвестный класс обслуживания: {travel_class}")
+        f = self.get_flight(flight_id)
+        return round(f["base_price"] * CLASS_COEF[travel_class], 2)
 
-    def create_booking(self, passenger, flight_id, seat_label_value, travel_class):
-        """Создать бронирование и билет с проверками."""
-        flight = self.get_flight(flight_id)
-        if flight["status"] != "scheduled":
+    def create_booking(self, passenger, flight_id, seat, travel_class):
+        """Бронирование с проверками и одной транзакцией."""
+        f = self.get_flight(flight_id)
+        if f["status"] != "scheduled":
             raise BookingError("Рейс недоступен для бронирования")
-        seat_idx = seat_index_from_label(seat_label_value)
-        total = flight["seats_economy"] + flight["seats_business"]
+        seat_idx = seat_index_from_label(seat)
+        total = f["seats_economy"] + f["seats_business"]
         if seat_idx < 1 or seat_idx > total:
-            raise BookingError(f"Места {seat_label_value} нет на рейсе")
-        seat_class = "business" if seat_idx <= flight["seats_business"] else "economy"
-        if seat_class != travel_class:
-            raise BookingError("Место не соответствует выбранному классу")
+            raise BookingError(f"Места {seat} нет на этом рейсе")
+        if ("business" if seat_idx <= f["seats_business"] else "economy") != travel_class:
+            raise BookingError(f"Место {seat} не соответствует классу")
         price = self.calculate_price(flight_id, travel_class)
         with self._connect() as conn:
-            occupied = self._occupied_seat_indexes(conn, flight_id)
-            if seat_idx in occupied:
-                raise BookingError(f"Место {seat_label_value} уже занято")
-            passenger_id = self.add_passenger(...)
+            if seat_idx in self._occupied_seats(conn, flight_id):
+                raise BookingError(f"Место {seat} уже занято")
+            passenger_id = self.add_passenger(
+                passenger.get("full_name", ""), passenger.get("passport_number", ""),
+                passenger.get("phone", ""), passenger.get("email", ""),
+                passenger.get("birth_date", ""))
             cur = conn.execute(
                 "INSERT INTO bookings (passenger_id, flight_id, total_price) "
                 "VALUES (?, ?, ?)", (passenger_id, flight_id, price))
@@ -185,14 +201,13 @@
         return self.get_booking(booking_id)
 
     def cancel_booking(self, booking_id):
-        """Отменить бронирование: статус → cancelled, место освобождается."""
+        """Отмена брони: статус active → cancelled, место освобождается."""
         booking = self.get_booking(booking_id)
         if booking["status"] != "active":
-            raise BookingError("Бронирование уже отменено")
+            raise BookingError(f"Бронирование №{booking_id} уже отменено")
         with self._connect() as conn:
-            conn.execute(
-                "UPDATE bookings SET status = 'cancelled' WHERE booking_id = ?",
-                (booking_id,))
+            conn.execute("UPDATE bookings SET status = 'cancelled' WHERE booking_id = ?",
+                         (booking_id,))
             conn.commit()
         return self.get_booking(booking_id)
 
@@ -200,36 +215,43 @@
 
 Файл app.py (маршруты Flask, сокращённо):
 
-    app = Flask(__name__)
-    service = AviakassaService()
+    from flask import Flask, flash, redirect, render_template, request, session, url_for
+    from aviakassa.database import ensure_database
+    from aviakassa.services import AviakassaService
 
-    @app.route("/")
-    def index():
-        return render_template("index.html", cities=service.list_cities())
+    app = Flask(__name__)
+    app.secret_key = "aviakassa-secret"
+    service = AviakassaService()
 
     @app.route("/flights")
     def flights():
-        results = service.search_flights(
-            request.args.get("from_city"),
-            request.args.get("to_city"),
-            request.args.get("date"))
-        return render_template("flights.html", flights=results)
+        params = {k: (request.args.get(k) or None)
+                  for k in ("from_city", "to_city", "date")}
+        return render_template("flights.html",
+                               flights=service.search_flights(**params), **params)
 
     @app.route("/flight/<int:flight_id>")
-    def flight_detail(flight_id):
-        flight = service.get_flight(flight_id)
-        seats = service.get_seat_map(flight_id)
+    def flight_detail(flight_id: int):
+        try:
+            flight = service.get_flight(flight_id)
+            seats = service.get_seat_map(flight_id)
+        except AviakassaError as exc:
+            flash(str(exc), "error")
+            return redirect(url_for("index"))
+        rows = {}
+        for seat in seats:
+            rows.setdefault(int(seat["label"][:-1]), []).append(seat)
         return render_template("flight.html", flight=flight, seat_rows=rows)
 
     @app.route("/booking/confirm", methods=["POST"])
     def booking_confirm():
-        booking = service.create_booking(passenger, flight_id, seat, travel_class)
+        flight_id = int(request.form["flight_id"])
+        passenger = {k: request.form.get(k, "")
+                     for k in ("full_name", "passport_number", "phone",
+                               "email", "birth_date")}
+        booking = service.create_booking(
+            passenger, flight_id, request.form["seat"], request.form["travel_class"])
         return render_template("confirmation.html", booking=booking)
-
-    @app.route("/booking/<int:booking_id>/cancel", methods=["POST"])
-    def booking_cancel(booking_id):
-        service.cancel_booking(booking_id)
-        return redirect(url_for("bookings"))
 
     if __name__ == "__main__":
         ensure_database()
@@ -275,7 +297,7 @@
 
 **Макет 3. Оформление бронирования** (diagrams/ui_mockup_booking.png) — форма ввода данных пассажира, выбор места на карте и вывод итоговой стоимости с учётом класса обслуживания.
 
-Скриншоты реальной работы системы можно получить, запустив приложение по инструкции раздела 3.2.2 и открыть указанные страницы в браузере.
+Скриншоты реальной работы системы можно получить, запустив приложение по инструкции раздела 3.2.2 и открыв указанные страницы в браузере.
 
 # Приложение Е. Режимы работы системы и права пользователей
 
@@ -289,7 +311,7 @@
 
 # Приложение Ж. Демонстрационные данные системы
 
-При первом запуске система наполняется тестовыми данными, используемыми в демонстрации и тестировании.
+При первом запуске система наполняется тестовыми данными, которые используются в демонстрации и тестировании.
 
 **Воздушные суда:**
 
@@ -299,7 +321,7 @@
 | Boeing 737-800 | 150 | 12 |
 | Sukhoi Superjet 100 | 75 | 8 |
 
-**Маршруты:** Москва — Санкт-Петербург (633 км), Москва — Сочи (1190 км), Москва — Калининград (870 км), Новосибирск — Красноярск (710 км), Екатеринбург — Ростов-на-Дону (1185 км), Москва — Самара (880 км), Иркутск — Владивосток (2075 км), Тюмень — Сургут (540 км).
+**Маршруты:** Москва — Санкт-Петербург (633 км), Москва — Сочи (1360 км), Санкт-Петербург — Казань (1520 км), Москва — Казань (797 км), Новосибирск — Москва (2800 км), Екатеринбург — Москва (1800 км), Москва — Екатеринбург (1800 км), Казань — Москва (797 км).
 
 **Рейсы:** 11 рейсов на выбранных маршрутах с датами вылета, рассчитанными относительно текущей даты, статусом «запланирован», базовой ценой в диапазоне 3 200–12 500 ₽. Каждый рейс привязан к воздушному судну и соответствует его вместимости.
 
@@ -307,4 +329,4 @@
 
 **Пользователи:** две учётные записи — admin (роль admin) и operator (роль operator) с хешированными паролями.
 
-Наполнение данных выполняется функцией `seed_db()` модуля `aviakassa/database.py` при первом запуске и гарантирует повторяемость демонстрационных сценариев.
+Наполнение данных выполняется функцией seed_db() модуля aviakassa/database.py при первом запуске и гарантирует повторяемость демонстрационных сценариев.
